@@ -24,7 +24,7 @@
         <a href="{% url 'dashboard' %}" {% if route == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
         <a href="{% url 'schedule' %}" {% if route == 'schedule' or route == 'timetable-detail' %}aria-current="page"{% endif %}>{% if user.role == 'ADMIN' %}Timetables{% else %}My timetable{% endif %}</a>
         {% if user.role == 'ADMIN' %}<a href="{% url 'catalog' %}" {% if route == 'catalog' or route == 'catalog-list' %}aria-current="page"{% endif %}>Academic records</a>{% endif %}
-        {% if user.role == 'TEACHER' %}<a href="{% url 'teacher-details' %}" {% if route == 'teacher-details' %}aria-current="page"{% endif %}>My profile</a>{% endif %}
+        {% if user.role == 'TEACHER' %}<a href="{% url 'staff-schedule' %}" {% if route == 'staff-schedule' or route == 'staff-timetable' %}aria-current="page"{% endif %}>Staff scheduling</a><a href="{% url 'teacher-details' %}" {% if route == 'teacher-details' %}aria-current="page"{% endif %}>My profile</a>{% endif %}
         {% endwith %}
       </nav>
       <div class="account">

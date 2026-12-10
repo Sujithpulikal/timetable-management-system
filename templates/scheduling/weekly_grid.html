@@ -1,0 +1,26 @@
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Weekly timetable">
+    <table class="schedule-table">
+      <thead><tr><th scope="col">Time</th>{% for day in days %}<th scope="col">{{ day }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for starts, ends, columns in grid %}
+        <tr>
+          <th scope="row">{{ starts|time:"H:i" }}<small>{{ ends|time:"H:i" }}</small></th>
+          {% for lessons in columns %}
+          <td>
+            {% for entry in lessons %}
+              <article class="lesson tone-{% if entry.subject_id|divisibleby:3 %}blue{% elif entry.subject_id|divisibleby:2 %}green{% else %}purple{% endif %}">
+                <strong>{{ entry.subject.name }}</strong>
+                <small>{{ entry.timetable.class_section.name }} · {{ entry.classroom }}</small>
+                <small>{{ entry.teacher }}</small>
+                {% if can_edit %}
+                <div class="lesson-actions no-print"><a href="{% if staff_mode %}{% url 'staff-entry-edit' timetable.pk entry.pk %}{% else %}{% url 'entry-edit' timetable.pk entry.pk %}{% endif %}">Edit<span class="visually-hidden"> {{ entry }}</span></a><a class="danger-link" href="{% if staff_mode %}{% url 'staff-entry-delete' timetable.pk entry.pk %}{% else %}{% url 'entry-delete' timetable.pk entry.pk %}{% endif %}">Delete<span class="visually-hidden"> {{ entry }}</span></a></div>
+                {% endif %}
+              </article>
+            {% empty %}<span class="blank-cell" aria-hidden="true">—</span>{% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>

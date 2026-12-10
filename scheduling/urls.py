@@ -1,8 +1,15 @@
 from django.urls import path
 
-from . import views
+from . import staff, views
 
 urlpatterns = [
+    path("staff/", staff.staff_schedule, name="staff-schedule"),
+    path("staff/new/", staff.staff_create_timetable, name="staff-timetable-create"),
+    path("staff/slots/new/", staff.staff_slot, name="staff-slot-create"),
+    path("staff/<int:pk>/", staff.staff_schedule, name="staff-timetable"),
+    path("staff/<int:pk>/lessons/new/", staff.staff_entry, name="staff-entry-create"),
+    path("staff/<int:pk>/lessons/<int:entry_pk>/edit/", staff.staff_entry, name="staff-entry-edit"),
+    path("staff/<int:pk>/lessons/<int:entry_pk>/delete/", staff.staff_delete_entry, name="staff-entry-delete"),
     path("", views.schedule, name="schedule"),
     path("export/", views.export_csv, name="schedule-export"),
     path("new/", views.timetable_edit, name="timetable-create"),

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="portal">
+  <header class="portal-header">
+    <span class="brand-mark" aria-hidden="true">▦</span>
+    <h1>Academic Timetable</h1>
+    {% if user.is_authenticated %}
+    <p>Signed in as {{ user.get_full_name|default:user.username }}.</p>
+    <a class="btn btn-primary" href="{% url 'dashboard' %}">Open dashboard</a>
+    {% else %}
+    <p>Choose your account type to sign in.</p>
+    {% endif %}
+  </header>
+  {% if not user.is_authenticated %}
+  <div class="record-grid portal-options">
+    <a class="panel record-link" href="{% url 'admin-login' %}">Administrator sign-in <span aria-hidden="true">→</span></a>
+    <a class="panel record-link" href="{% url 'staff-login' %}">Staff sign-in <span aria-hidden="true">→</span></a>
+    <a class="panel record-link" href="{% url 'student-login' %}">Student sign-in <span aria-hidden="true">→</span></a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

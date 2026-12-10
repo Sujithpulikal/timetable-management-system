@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Staff scheduling{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    {% if timetable %}<a class="back-link" href="{% url 'staff-schedule' %}">← Staff scheduling</a>{% endif %}
+    <h1>{% if timetable %}{{ timetable.class_section.name }}{% else %}Staff scheduling{% endif %}</h1>
+    {% if timetable %}<p>{{ timetable.semester }} <span class="status status-{{ timetable.status|lower }}">{{ timetable.get_status_display }}</span></p>
+    {% else %}<p>Create drafts and schedule your lessons for assigned classes. Administrators publish completed timetables.</p>{% endif %}
+  </div>
+  <div class="actions">
+    {% if not timetable %}<a class="btn btn-primary" href="{% url 'staff-timetable-create' %}">New timetable</a>
+    {% elif timetable.status == 'DRAFT' %}<a class="btn btn-primary" href="{% url 'staff-entry-create' timetable.pk %}">Add lesson</a>{% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'staff-slot-create' %}">Add time slot</a>
+  </div>
+</header>
+{% if timetable %}
+<section class="panel">
+  <h2>My weekly lessons</h2>
+  {% if grid %}
+    {% include 'scheduling/weekly_grid.html' %}
+  {% else %}
+    <p class="muted">No lessons assigned to you on this timetable yet.</p>
+  {% endif %}
+</section>
+{% else %}
+<section class="panel list-panel">
+  <h2>Assigned class timetables</h2>
+  <ul class="record-list">
+    {% for item in timetables %}<li><a href="{% url 'staff-timetable' item.pk %}">{{ item }}</a><span class="status status-{{ item.status|lower }}">{{ item.get_status_display }}</span></li>
+    {% empty %}<li class="empty">No timetables for your assigned classes. An administrator can add teaching assignments.</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

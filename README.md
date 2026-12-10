@@ -7,7 +7,7 @@ A Django and PostgreSQL application for managing weekly teaching timetables at a
 | Role | Access |
 | --- | --- |
 | Administrator | Manage accounts, profiles, academic records, teaching assignments and timetables. Search and filter by semester, class, teacher, classroom and weekday. Publish completed timetables and unpublish them for editing. |
-| Teacher | View only personal lessons on published timetables. Filter by semester or weekday, download CSV or print, and update their own name and email. |
+| Teacher | View personal published lessons, filter by semester or weekday, download CSV, print, and update their own contact details. Staff scheduling lets teachers start drafts for assigned classes, create reusable time slots, and manage their own draft lessons. Administrators publish schedules. |
 | Student | View only the published timetable for the assigned class and semester. Filter by semester or weekday, download CSV or print. |
 
 The weekly grid runs Monday through Saturday. Scheduling is manual. Server-side validation checks subject eligibility, teaching assignments and overlapping reservations for the class, teacher and room. It uses actual start and end times, includes draft entries and allows adjacent slots. Application writes are atomic. A PostgreSQL transaction lock coordinates changes that can span semesters, and scheduling operations lock the relevant semester rows.
@@ -102,11 +102,11 @@ python manage.py check
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/` and sign in using the superuser account. You can confirm local connectivity by running `pg_isready -h localhost -p 5432` and connecting with `psql -h localhost -p 5432 -U timetable_app -d academic_timetable`. A refusal usually means PostgreSQL is stopped or the host or port is wrong. Authentication failures require checking the login role, password and PostgreSQL authentication configuration. A missing database requires creating it, and migration permission errors require checking the role's ownership or schema privileges.
+Open `http://127.0.0.1:8000/` and choose **Administrator sign-in**, and sign in using the superuser account. You can confirm local connectivity by running `pg_isready -h localhost -p 5432` and connecting with `psql -h localhost -p 5432 -U timetable_app -d academic_timetable`. A refusal usually means PostgreSQL is stopped or the host or port is wrong. Authentication failures require checking the login role, password and PostgreSQL authentication configuration. A missing database requires creating it, and migration permission errors require checking the role's ownership or schema privileges.
 
 ## Demo workflow
 
-For local development, run `python manage.py seed_demo` and choose a strong password at the prompt. For local scripting, the command accepts the password through the optional `TIMETABLE_DEMO_PASSWORD` environment variable. The command creates fictional records and the accounts `demo_admin`, `demo_teacher`, `demo_teacher_two`, `demo_student` and `demo_student_two`. Re-running it preserves existing demo passwords and timetable edits. Use a dedicated development database to keep demo records away from real academic data.
+For local development, run `python manage.py seed_demo` and choose a strong password at the prompt. For local scripting, the command accepts the password through the optional `TIMETABLE_DEMO_PASSWORD` environment variable. The command creates fictional records and the accounts `demo_admin`, `demo_student`, `demo_student_two` and 20 teacher accounts. Teacher usernames are `demo_teacher`, `demo_teacher_two` and `demo_teacher_03` through `demo_teacher_20`. Re-running it preserves existing demo passwords and timetable edits. Use a dedicated development database to keep demo records away from real academic data.
 
 1. Sign in as `demo_admin`. Open **Timetables** and select **Demo B.Ed. A**.
 2. Unpublish it, then edit an entry. Try assigning a second lesson to an occupied day and time to see the validation errors.

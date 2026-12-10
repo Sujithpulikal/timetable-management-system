@@ -15,7 +15,7 @@ from .forms import EntryForm, ScheduleFilters, TimetableForm
 from .models import Timetable, TimetableEntry
 from .services import (
     check_timetable_change, lock_semesters, publish, require_draft, schedule_write,
-    visible_entries, visible_timetables,
+    visible_entries, visible_timetables, weekly_grid,
 )
 
 
@@ -56,15 +56,9 @@ def schedule_results(request, pk):
 def schedule(request, pk=None):
     timetable, timetables, entries, form = schedule_results(request, pk)
     admin = request.user.role == User.Role.ADMIN
-    weekdays = dict(TimetableEntry.Weekday.choices)
-    rows = {}
-    for entry in entries:
-        key = (entry.time_slot.starts_at, entry.time_slot.ends_at)
-        columns = rows.setdefault(key, {day: [] for day in weekdays})
-        columns[entry.weekday].append(entry)
-    grid = [(starts, ends, rows[(starts, ends)].values()) for starts, ends in sorted(rows)]
+    days, grid = weekly_grid(entries)
     return render(request, "scheduling/schedule.html", {
-        "timetable": timetable, "filters": form, "grid": grid, "days": weekdays.values(),
+        "timetable": timetable, "filters": form, "grid": grid, "days": days,
         "can_edit": admin and timetable and timetable.status == Timetable.Status.DRAFT,
         "timetables": timetables.select_related(
             "class_section__department", "class_section__semester__academic_year",

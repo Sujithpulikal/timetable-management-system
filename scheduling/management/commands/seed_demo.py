@@ -33,7 +33,7 @@ class Command(BaseCommand):
         except ValidationError as error:
             raise CommandError(" ".join(error.messages)) from error
         self.stdout.write(self.style.SUCCESS(
-            "Demo ready. Accounts are demo_admin, demo_teacher, demo_teacher_two, demo_student and demo_student_two."
+            "Demo ready. Teacher logins are demo_teacher, demo_teacher_two and demo_teacher_03 through demo_teacher_20."
         ))
 
     def account(self, username, role, name, password):
@@ -125,3 +125,48 @@ class Command(BaseCommand):
                 entry.full_clean()
                 entry.save()
             publish(second_timetable)
+
+
+        unplanned_section, _ = ClassSection.objects.get_or_create(
+            department=department, semester=semester, name="Demo B.Ed. Practicum",
+        )
+        TeachingAssignment.objects.get_or_create(
+            teacher=teacher, subject=subject, class_section=unplanned_section,
+        )
+        self.seed_additional_teachers(password, department, semester)
+
+    def seed_additional_teachers(self, password, department, semester):
+        names = (
+            "Taylor Brooks", "Sam Harper", "Jamie Flores", "Drew Bennett", "Skyler Hayes", "Riley Morgan",
+            "Alex Carter", "Cameron Price", "Jessie Reed", "Blair Martin", "Parker Hill", "Reese Palmer",
+            "Sage Warren", "Kendall Blake", "Emerson Shaw", "Ari Cooper", "Finley Ross", "Charlie Bell",
+        )
+        slot, _ = TimeSlot.objects.get_or_create(starts_at=time(11), ends_at=time(12))
+        subject, _ = Subject.objects.get_or_create(
+            department=department, semester=semester, code="DEMO-104", defaults={"name": "Teaching Practicum"},
+        )
+        for group, label in enumerate(("C", "D", "E")):
+            section, _ = ClassSection.objects.get_or_create(
+                department=department, semester=semester, name=f"Demo B.Ed. {label}",
+            )
+            room, _ = Classroom.objects.get_or_create(name=f"Demo Practicum Room {label}")
+            timetable, created = Timetable.objects.get_or_create(semester=semester, class_section=section)
+            for day in TimetableEntry.Weekday:
+                index = group * len(TimetableEntry.Weekday) + day.value - 1
+                number = index + 3
+                user = self.account(f"demo_teacher_{number:02d}", User.Role.TEACHER, names[index], password)
+                profile, _ = TeacherProfile.objects.get_or_create(user=user, defaults={
+                    "department": department, "employee_id": f"DEMO-T{number:03d}",
+                })
+                if profile.department_id != department.pk or profile.employee_id != f"DEMO-T{number:03d}":
+                    raise CommandError(f"Existing teacher profile for {user.username} belongs to another record.")
+                TeachingAssignment.objects.get_or_create(teacher=profile, subject=subject, class_section=section)
+                if created:
+                    entry = TimetableEntry(
+                        timetable=timetable, subject=subject, teacher=profile,
+                        classroom=room, weekday=day, time_slot=slot,
+                    )
+                    entry.full_clean()
+                    entry.save()
+            if created:
+                publish(timetable)

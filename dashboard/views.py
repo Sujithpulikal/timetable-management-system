@@ -29,3 +29,8 @@ def dashboard(request):
     return render(request, "dashboard/home.html", {
         "cards": cards, "entries": entries[:6], "role": user.get_role_display(),
     })
+
+
+@require_GET
+def home(request):
+    return render(request, "dashboard/landing.html")

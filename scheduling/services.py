@@ -107,3 +107,14 @@ def visible_entries(user):
     if user.role == User.Role.TEACHER:
         entries = entries.filter(teacher__user=user)
     return entries.order_by("weekday", "time_slot__starts_at", "time_slot__ends_at", "pk")
+
+
+def weekly_grid(entries):
+    weekdays = dict(TimetableEntry.Weekday.choices)
+    rows = {}
+    for entry in entries:
+        key = (entry.time_slot.starts_at, entry.time_slot.ends_at)
+        columns = rows.setdefault(key, {day: [] for day in weekdays})
+        columns[entry.weekday].append(entry)
+    grid = [(starts, ends, rows[(starts, ends)].values()) for starts, ends in sorted(rows)]
+    return weekdays.values(), grid

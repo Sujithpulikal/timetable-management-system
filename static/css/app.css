@@ -106,3 +106,9 @@ button, input, select { font: inherit; }
   .schedule-table tr { break-inside: avoid; }
   .lesson { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+.portal { width: min(54rem, 90vw); }
+.portal-header { text-align: center; margin-bottom: 2rem; }
+.portal-header .brand-mark { margin-bottom: .9rem; }
+.portal-header p { color: var(--muted); margin-bottom: 1.2rem; }
+.portal-options { margin-bottom: 0; }
+.portal-back { margin: 1rem 0 0; font-size: .9rem; }

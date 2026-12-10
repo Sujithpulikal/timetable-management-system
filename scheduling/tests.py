@@ -188,3 +188,42 @@ class ConcurrentScheduleTests(TransactionTestCase):
             second = executor.submit(request_slot)
             self.assertCountEqual([first.result(timeout=20), second.result(timeout=20)], [302, 200])
         self.assertEqual(self.timetable.entries.count(), 1)
+
+
+class StaffSchedulingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        create_schedule_fixture(cls)
+
+    def test_teacher_can_create_draft_slot_and_own_lesson(self):
+        self.other_timetable.delete()
+        self.client.force_login(self.teacher_user)
+        response = self.client.post(reverse("staff-timetable-create"), {"class_section": self.other_section.pk})
+        timetable = Timetable.objects.get(class_section=self.other_section)
+        self.assertRedirects(response, reverse("staff-timetable", args=[timetable.pk]))
+        self.assertEqual(timetable.status, Timetable.Status.DRAFT)
+        self.assertRedirects(self.client.post(reverse("staff-slot-create"), {
+            "starts_at": "13:00", "ends_at": "14:00",
+        }), reverse("staff-schedule"))
+        slot = TimeSlot.objects.get(starts_at=time(13))
+        data = {
+            "weekday": 1, "time_slot": slot.pk, "subject": self.subject.pk,
+            "classroom": self.room.pk, "teacher": self.other_teacher.pk,
+        }
+        create = reverse("staff-entry-create", args=[timetable.pk])
+        self.assertRedirects(self.client.post(create, data), reverse("staff-timetable", args=[timetable.pk]))
+        entry = timetable.entries.get()
+        self.assertEqual(entry.teacher_id, self.teacher.pk)
+        response = self.client.post(create, data)
+        self.assertContains(response, "The class already has a lesson")
+        self.assertEqual(timetable.entries.count(), 1)
+        self.client.force_login(self.other_teacher_user)
+        self.assertEqual(self.client.get(reverse("staff-entry-edit", args=[timetable.pk, entry.pk])).status_code, 404)
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse("staff-timetable", args=[timetable.pk])).status_code, 403)
+
+    def test_teacher_cannot_change_published_timetable(self):
+        Timetable.objects.filter(pk=self.timetable.pk).update(status=Timetable.Status.PUBLISHED)
+        self.client.force_login(self.teacher_user)
+        self.assertEqual(self.client.get(reverse("staff-entry-create", args=[self.timetable.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("timetable-publish", args=[self.timetable.pk])).status_code, 403)
