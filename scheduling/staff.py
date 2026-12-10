@@ -10,7 +10,7 @@ from accounts.models import User
 
 from .forms import EntryForm, TimetableForm
 from .models import Timetable, TimetableEntry
-from .services import lock_semesters, schedule_write, weekly_grid
+from .services import lock_semesters, schedule_write, weekly_schedule
 
 
 class StaffTimetableForm(TimetableForm):
@@ -51,10 +51,9 @@ def staff_schedule(request, pk=None):
         entries = timetable.entries.filter(teacher__user=request.user).select_related(
             "time_slot", "subject", "classroom",
         ).order_by("weekday", "time_slot__starts_at")
-    days, grid = weekly_grid(entries)
     return render(request, "scheduling/staff.html", {
         "timetables": timetables.order_by("class_section__name"),
-        "timetable": timetable, "grid": grid, "days": days, "staff_mode": True,
+        "timetable": timetable, "staff_mode": True, **weekly_schedule(entries),
         "can_edit": timetable and timetable.status == Timetable.Status.DRAFT,
     })
 

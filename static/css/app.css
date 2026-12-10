@@ -154,10 +154,6 @@ button, input, select { font: inherit; }
 .stat:nth-child(3n + 2) { border-top-color: #bd8058; }
 .stat:nth-child(3n + 3) { border-top-color: #9086b6; }
 .filters { border-top: 3px solid #7db69e; }
-.schedule-hint { display: none; color: var(--muted); font-size: .85rem; }
-@media screen and (max-width: 960px) {
-  .schedule-hint { display: block; }
-}
 @media (max-width: 767px) {
   .portal-hero { grid-template-columns: 1fr; min-height: 0; }
   .portal-copy h1 { max-width: 13ch; }
@@ -169,4 +165,52 @@ button, input, select { font: inherit; }
 @media print {
   .dashboard-hero { background: none; color: black; padding: 0; }
   .dashboard-hero p { color: black; }
+}
+
+/* Keep the weekly grid for desktop and print. Use a day-by-day agenda on narrow screens. */
+.schedule-agenda { display: none; }
+.schedule-grid { border: 1px solid var(--line); border-radius: .65rem; }
+.schedule-table th:first-child { width: 5rem; }
+.schedule-table tbody th { background: #f6f9f6; }
+.schedule-table tr:last-child > * { border-bottom: 0; }
+.lesson {
+  padding: .65rem;
+  border-radius: .55rem;
+  display: grid;
+  gap: .12rem;
+}
+.lesson-actions a {
+  padding: .3rem .42rem;
+  border-radius: .3rem;
+  background: #ffffff9c;
+}
+.lesson-actions a:hover { background: white; }
+.field:has(.field-error) :is(input:not([type=checkbox]), select) { border-color: #a52437; }
+.field :is(input:not([type=checkbox]), select):focus-visible { outline-offset: 1px; }
+.portal-card, .record-link, .stat { transition: border-color 160ms ease, box-shadow 160ms ease; }
+.portal-card:hover, .record-link:hover, .stat:focus-within { box-shadow: 0 7px 19px #12353414; }
+@media screen and (max-width: 1140px) {
+  .schedule-grid { display: none; }
+  .schedule-agenda { display: grid; gap: 1rem; }
+  .agenda-toolbar { display: flex; align-items: center; gap: .75rem; }
+  .agenda-toolbar label { font-weight: 650; }
+  .agenda-toolbar select { max-width: 12rem; border-color: #acbfb4; }
+  .agenda-day {
+    padding: .8rem;
+    background: #f5f8f4;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+  }
+  .agenda-day h3 { font-size: 1rem; font-weight: 750; margin-bottom: .65rem; }
+  .agenda-lessons { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+  .agenda-lessons li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: .55rem; }
+  .agenda-time { align-self: start; font-size: .85rem; font-weight: 650; padding-block: .45rem; }
+  .agenda-time small { display: block; font-weight: 450; color: var(--muted); }
+  .lesson-actions a { min-height: 2rem; display: inline-flex; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-card, .record-link, .stat { transition: none; }
+}
+@media print {
+  .schedule-grid { border: 0; }
 }

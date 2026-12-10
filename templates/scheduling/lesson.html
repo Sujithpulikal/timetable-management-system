@@ -1,0 +1,8 @@
+<article class="lesson tone-{% if entry.subject_id|divisibleby:3 %}blue{% elif entry.subject_id|divisibleby:2 %}green{% else %}purple{% endif %}">
+  <strong>{{ entry.subject.name }}</strong>
+  <small>{{ entry.timetable.class_section.name }} · {{ entry.classroom }}</small>
+  <small>{{ entry.teacher }}</small>
+  {% if can_edit %}
+    <div class="lesson-actions no-print"><a href="{% if staff_mode %}{% url 'staff-entry-edit' timetable.pk entry.pk %}{% else %}{% url 'entry-edit' timetable.pk entry.pk %}{% endif %}">Edit<span class="visually-hidden"> {{ entry }}</span></a><a class="danger-link" href="{% if staff_mode %}{% url 'staff-entry-delete' timetable.pk entry.pk %}{% else %}{% url 'entry-delete' timetable.pk entry.pk %}{% endif %}">Delete<span class="visually-hidden"> {{ entry }}</span></a></div>
+  {% endif %}
+</article>

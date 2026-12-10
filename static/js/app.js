@@ -24,3 +24,19 @@ document.querySelectorAll("[data-password-toggle]").forEach((button) => {
     button.textContent = show ? "Hide password" : "Show password";
   });
 });
+
+document.querySelectorAll("[data-schedule-agenda]").forEach((agenda) => {
+  const select = agenda.querySelector("[data-agenda-select]");
+  const days = agenda.querySelectorAll("[data-agenda-day]");
+  if (days.length < 2) return;
+
+  const updateDays = () => {
+    days.forEach((day) => {
+      day.hidden = Boolean(select.value) && day.dataset.agendaDay !== select.value;
+    });
+  };
+  agenda.querySelector("[data-agenda-toolbar]").hidden = false;
+  select.addEventListener("change", updateDays);
+  window.addEventListener("pageshow", updateDays);
+  updateDays();
+});
