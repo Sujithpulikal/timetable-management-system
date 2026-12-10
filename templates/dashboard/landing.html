@@ -1,23 +1,47 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<div class="portal">
-  <header class="portal-header">
-    <span class="brand-mark" aria-hidden="true">▦</span>
-    <h1>Academic Timetable</h1>
-    {% if user.is_authenticated %}
-    <p>Signed in as {{ user.get_full_name|default:user.username }}.</p>
-    <a class="btn btn-primary" href="{% url 'dashboard' %}">Open dashboard</a>
-    {% else %}
-    <p>Choose your account type to sign in.</p>
-    {% endif %}
+<div class="container portal">
+  <a class="public-brand" href="{% url 'home' %}">
+    <span class="brand-mark" aria-hidden="true">▦</span> Academic Timetable
+  </a>
+  <header class="portal-hero">
+    <div class="portal-copy">
+      <h1>Academic timetable portal</h1>
+      {% if user.is_authenticated %}
+      <p>Signed in as {{ user.get_full_name|default:user.username }}.</p>
+      <a class="btn btn-light" href="{% url 'dashboard' %}">Open dashboard <span aria-hidden="true">→</span></a>
+      {% else %}
+      <p>Sign in to manage timetables, plan lessons, or find your next class.</p>
+      {% endif %}
+    </div>
+    <img class="portal-image" src="{% static 'images/campus-courtyard.webp' %}" alt="" fetchpriority="high">
   </header>
   {% if not user.is_authenticated %}
-  <div class="record-grid portal-options">
-    <a class="panel record-link" href="{% url 'admin-login' %}">Administrator sign-in <span aria-hidden="true">→</span></a>
-    <a class="panel record-link" href="{% url 'staff-login' %}">Staff sign-in <span aria-hidden="true">→</span></a>
-    <a class="panel record-link" href="{% url 'student-login' %}">Student sign-in <span aria-hidden="true">→</span></a>
-  </div>
+  <nav class="row g-3" aria-label="Sign-in options">
+    <div class="col-12 col-md-4">
+      <a class="panel portal-card h-100" href="{% url 'admin-login' %}">
+        <span class="portal-symbol portal-symbol-admin" aria-hidden="true">▦</span>
+        <span><strong>Administrator sign-in</strong><small>Manage academic records and publish schedules.</small></span>
+        <span class="portal-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="panel portal-card h-100" href="{% url 'staff-login' %}">
+        <span class="portal-symbol portal-symbol-staff" aria-hidden="true">◷</span>
+        <span><strong>Staff sign-in</strong><small>View your timetable and plan lessons.</small></span>
+        <span class="portal-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="panel portal-card h-100" href="{% url 'student-login' %}">
+        <span class="portal-symbol portal-symbol-student" aria-hidden="true">▤</span>
+        <span><strong>Student sign-in</strong><small>Check your class schedule and room details.</small></span>
+        <span class="portal-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </nav>
   {% endif %}
 </div>
 {% endblock %}

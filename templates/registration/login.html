@@ -1,16 +1,26 @@
 {% extends 'base.html' %}
-{% block title %}Sign in{% endblock %}
+{% load static %}
+{% block title %}{% if portal %}{{ portal }} sign-in{% else %}Sign in{% endif %}{% endblock %}
 {% block content %}
-<div class="auth-card panel">
-  <div class="auth-brand"><span class="brand-mark" aria-hidden="true">▦</span> Academic Timetable</div>
-  <h1>{% if portal %}{{ portal }} sign-in{% else %}Sign in{% endif %}</h1>
-  <p class="muted">Use the account provided by your timetable administrator.</p>
-  <form method="post">
-    {% csrf_token %}
-    {% include 'common/fields.html' %}
-    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <button class="btn btn-primary w-100" type="submit">Sign in</button>
-  </form>
-  <p class="portal-back"><a href="{% url 'home' %}">← All sign-in options</a></p>
+<div class="container sign-in">
+  <a class="public-brand" href="{% url 'home' %}">
+    <span class="brand-mark" aria-hidden="true">▦</span> Academic Timetable
+  </a>
+  <div class="sign-in-panel panel">
+    <div class="sign-in-form">
+      <h1>{% if portal %}{{ portal }} sign-in{% else %}Sign in{% endif %}</h1>
+      <p class="muted">Use the username and password provided by your administrator.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% include 'common/fields.html' with password_toggle=True %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-primary w-100" type="submit">Sign in</button>
+      </form>
+      <p class="portal-back"><a href="{% url 'home' %}">← All sign-in options</a></p>
+    </div>
+    <div class="sign-in-visual">
+      <img src="{% static 'images/campus-courtyard.webp' %}" alt="">
+    </div>
+  </div>
 </div>
 {% endblock %}

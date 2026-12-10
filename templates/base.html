@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#15233d">
+  <meta name="theme-color" content="#123534">
   <title>{% block title %}Dashboard{% endblock %} | Academic Timetable</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
@@ -17,7 +17,7 @@
     <a class="brand" href="{% url 'dashboard' %}">
       <span class="brand-mark" aria-hidden="true">▦</span><span>Academic<br>Timetable</span>
     </a>
-    <button class="menu-toggle btn btn-outline-light" type="button" aria-expanded="false" aria-controls="primary-menu" hidden>Menu</button>
+    <button class="menu-toggle btn btn-outline-light" type="button" aria-expanded="false" aria-controls="primary-menu" hidden>Menu <span aria-hidden="true">☰</span></button>
     <div class="sidebar-content" id="primary-menu">
       <nav class="side-links">
         {% with route=request.resolver_match.url_name %}

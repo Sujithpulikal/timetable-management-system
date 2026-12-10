@@ -129,7 +129,9 @@ The suite covers authentication, CSRF, catalog CRUD, access control, draft visib
 
 ## Screenshots
 
-Pending.
+[Desktop home page](docs/screenshots/home.webp) · [Mobile staff sign-in](docs/screenshots/staff-mobile.webp)
+
+The campus photograph is a generated illustration of a fictional college. It is bundled as a static asset.
 
 ## Limitations and future improvements
 

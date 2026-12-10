@@ -1,10 +1,15 @@
 {% extends 'base.html' %}
 {% block title %}{{ role }} dashboard{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-header dashboard-hero">
   <div><p class="eyebrow">{{ role }} dashboard</p><h1>Welcome, {{ user.first_name|default:user.username }}</h1>
   <p>{% if user.role == 'ADMIN' %}Manage academic records and weekly class timetables.{% else %}Find your published lessons and classroom details.{% endif %}</p></div>
-  <a class="btn btn-primary" href="{% url 'schedule' %}">{% if user.role == 'ADMIN' %}Manage timetables{% else %}View my timetable{% endif %}</a>
+  <div class="actions">
+    <a class="btn btn-light" href="{% url 'schedule' %}">{% if user.role == 'ADMIN' %}Manage timetables{% else %}View my timetable{% endif %}</a>
+    {% if user.role == 'TEACHER' %}
+    <a class="btn btn-outline-light" href="{% url 'staff-schedule' %}">Staff scheduling</a>
+    {% endif %}
+  </div>
 </header>
 <div class="stats">
   {% for label, count, key in cards %}
