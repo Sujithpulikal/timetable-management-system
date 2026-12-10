@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Page unavailable{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>Page unavailable</h1><p>Check the address or open your schedule from the dashboard.</p></div></header>
+<a class="btn btn-primary" href="{% url 'dashboard' %}">Go to dashboard</a>
+{% endblock %}

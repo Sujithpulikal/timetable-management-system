@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15233d">
+  <title>{% block title %}Dashboard{% endblock %} | Academic Timetable</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+<a class="visually-hidden-focusable skip" href="#main">Skip to content</a>
+{% if user.is_authenticated %}
+<div class="shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark" aria-hidden="true">▦</span><span>Academic<br>Timetable</span>
+    </a>
+    <button class="menu-toggle btn btn-outline-light" type="button" aria-expanded="false" aria-controls="primary-menu" hidden>Menu</button>
+    <div class="sidebar-content" id="primary-menu">
+      <nav class="side-links">
+        {% with route=request.resolver_match.url_name %}
+        <a href="{% url 'dashboard' %}" {% if route == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{% url 'schedule' %}" {% if route == 'schedule' or route == 'timetable-detail' %}aria-current="page"{% endif %}>{% if user.role == 'ADMIN' %}Timetables{% else %}My timetable{% endif %}</a>
+        {% if user.role == 'ADMIN' %}<a href="{% url 'catalog' %}" {% if route == 'catalog' or route == 'catalog-list' %}aria-current="page"{% endif %}>Academic records</a>{% endif %}
+        {% if user.role == 'TEACHER' %}<a href="{% url 'teacher-details' %}" {% if route == 'teacher-details' %}aria-current="page"{% endif %}>My profile</a>{% endif %}
+        {% endwith %}
+      </nav>
+      <div class="account">
+        <strong>{{ user.get_full_name|default:user.username }}</strong>
+        <small>{{ user.get_role_display }}</small>
+        <a href="{% url 'password-change' %}">Change password</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+      </div>
+    </div>
+  </aside>
+  <main class="workspace" id="main">
+{% else %}
+  <main class="auth-page" id="main">
+{% endif %}
+  {% for message in messages %}
+  <div class="notice {% if message.tags == 'error' %}notice-error{% endif %}" role="status">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+  </main>
+{% if user.is_authenticated %}</div>{% endif %}
+</body>
+</html>

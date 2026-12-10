@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ role }} dashboard{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">{{ role }} dashboard</p><h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+  <p>{% if user.role == 'ADMIN' %}Manage academic records and weekly class timetables.{% else %}Find your published lessons and classroom details.{% endif %}</p></div>
+  <a class="btn btn-primary" href="{% url 'schedule' %}">{% if user.role == 'ADMIN' %}Manage timetables{% else %}View my timetable{% endif %}</a>
+</header>
+<div class="stats">
+  {% for label, count, key in cards %}
+  <div class="panel stat"><span>{{ label }}</span><strong>{{ count }}</strong>{% if key %}<a href="{% url 'catalog-list' key %}">View {{ label|lower }} <span aria-hidden="true">→</span></a>{% elif user.role == 'ADMIN' %}<a href="{% url 'schedule' %}">View entries <span aria-hidden="true">→</span></a>{% endif %}</div>
+  {% endfor %}
+</div>
+<section class="panel preview">
+  <h2>Weekly schedule preview</h2>
+  {% if entries %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Weekly schedule preview">
+    <table class="data-table">
+      <thead><tr><th scope="col">Day and time</th><th scope="col">Subject</th><th scope="col">Class</th><th scope="col">Teacher</th><th scope="col">Room</th></tr></thead>
+      <tbody>
+        {% for entry in entries %}
+        <tr><td>{{ entry.get_weekday_display }}<small>{{ entry.time_slot }}</small></td><td>{{ entry.subject.name }}</td><td>{{ entry.timetable.class_section.name }}</td><td>{{ entry.teacher }}</td><td>{{ entry.classroom }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">There are no lessons to show yet.</p>{% endif %}
+</section>
+{% endblock %}

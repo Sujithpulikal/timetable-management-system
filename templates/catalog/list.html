@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ resource.title }}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><a class="back-link" href="{% url 'catalog' %}">← Academic records</a><h1>{{ resource.title }}</h1></div>
+  <a class="btn btn-primary" href="{% url 'catalog-create' key %}">Add record</a>
+</header>
+<div class="panel list-panel">
+  <ul class="record-list">
+    {% for record in page_obj %}
+    <li>
+      <strong>{{ record }}</strong>
+      <div class="actions">
+        <a href="{% url 'catalog-edit' key record.pk %}">Edit<span class="visually-hidden"> {{ record }}</span></a>
+        <a class="danger-link" href="{% url 'catalog-delete' key record.pk %}">Delete<span class="visually-hidden"> {{ record }}</span></a>
+      </div>
+    </li>
+    {% empty %}<li class="empty">No records yet. Use Add record to create one.</li>{% endfor %}
+  </ul>
+</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination-bar" aria-label="Pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

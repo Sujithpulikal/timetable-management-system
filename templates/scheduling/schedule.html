@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{% if timetable %}{{ timetable }}{% elif user.role == 'ADMIN' %}Timetables{% else %}My timetable{% endif %}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    {% if timetable %}<a class="back-link no-print" href="{% url 'schedule' %}">← Timetables</a>{% endif %}
+    <h1>{% if timetable %}{{ timetable.class_section.name }}{% elif user.role == 'ADMIN' %}Timetables{% else %}My timetable{% endif %}</h1>
+    {% if timetable %}<p>{{ timetable.class_section.department }} · {{ timetable.semester }} <span class="status status-{{ timetable.status|lower }}">{{ timetable.get_status_display }}</span></p>{% endif %}
+  </div>
+  <div class="actions no-print">
+    {% if user.role == 'ADMIN' and not timetable %}<a class="btn btn-primary" href="{% url 'timetable-create' %}">New timetable</a>{% endif %}
+    {% if can_edit %}<a class="btn btn-primary" href="{% url 'entry-create' timetable.pk %}">Add entry</a>{% endif %}
+    {% if timetable %}{% url 'timetable-export' timetable.pk as export_url %}{% else %}{% url 'schedule-export' as export_url %}{% endif %}
+    <a class="btn btn-outline-secondary" href="{{ export_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Download CSV</a>
+    <button class="btn btn-outline-secondary" type="button" data-print hidden>Print</button>
+  </div>
+</header>
+
+{% if timetable and user.role == 'ADMIN' %}
+<div class="actions management no-print">
+  {% if can_edit %}
+    <a href="{% url 'timetable-edit' timetable.pk %}">Edit timetable</a>
+    <a class="danger-link" href="{% url 'timetable-delete' timetable.pk %}">Delete timetable</a>
+    <form method="post" action="{% url 'timetable-publish' timetable.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Publish</button></form>
+  {% else %}
+    <form method="post" action="{% url 'timetable-unpublish' timetable.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Unpublish</button></form>
+  {% endif %}
+</div>
+{% endif %}
+
+<form class="panel filters no-print" method="get">
+  <div class="filter-fields">{% include 'common/fields.html' with form=filters %}</div>
+  <div class="actions"><button class="btn btn-primary" type="submit">Apply filters</button><a href="{{ request.path }}">Clear</a></div>
+</form>
+
+{% if user.role == 'ADMIN' and not timetable %}
+<section class="panel list-panel no-print">
+  <h2>Class timetables</h2>
+  <ul class="record-list">
+    {% for item in timetables %}
+    <li><a href="{% url 'timetable-detail' item.pk %}">{{ item }}</a><span class="status status-{{ item.status|lower }}">{{ item.get_status_display }}</span></li>
+    {% empty %}<li class="empty">No timetables match the current filters.</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel schedule-panel">
+  <h2>Weekly timetable</h2>
+  {% if grid %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Weekly timetable">
+    <table class="schedule-table">
+      <thead><tr><th scope="col">Time</th>{% for day in days %}<th scope="col">{{ day }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for starts, ends, columns in grid %}
+        <tr>
+          <th scope="row">{{ starts|time:"H:i" }}<small>{{ ends|time:"H:i" }}</small></th>
+          {% for lessons in columns %}
+          <td>
+            {% for entry in lessons %}
+              <article class="lesson tone-{% if entry.subject_id|divisibleby:3 %}blue{% elif entry.subject_id|divisibleby:2 %}green{% else %}purple{% endif %}">
+                <strong>{{ entry.subject.name }}</strong>
+                <small>{{ entry.timetable.class_section.name }} · {{ entry.classroom }}</small>
+                <small>{{ entry.teacher }}</small>
+                {% if can_edit %}
+                <div class="lesson-actions no-print"><a href="{% url 'entry-edit' timetable.pk entry.pk %}">Edit<span class="visually-hidden"> {{ entry }}</span></a><a class="danger-link" href="{% url 'entry-delete' timetable.pk entry.pk %}">Delete<span class="visually-hidden"> {{ entry }}</span></a></div>
+                {% endif %}
+              </article>
+            {% empty %}<span class="blank-cell" aria-hidden="true">—</span>{% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">{% if can_edit %}No lessons match the current view. Add an entry or clear the filters.{% else %}No lessons match the current view.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Academic records{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>Academic records</h1><p>Manage the people, classes, rooms and teaching assignments used in timetables.</p></div></header>
+<div class="record-grid">
+  {% for key, resource in catalog.items %}
+    <a class="panel record-link" href="{% url 'catalog-list' key %}">{{ resource.title }} <span aria-hidden="true">→</span></a>
+  {% endfor %}
+</div>
+{% endblock %}

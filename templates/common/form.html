@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>{% if editing %}Edit{% else %}Add{% endif %} {{ title|lower }}</h1>{% if help_text %}<p>{{ help_text }}</p>{% endif %}</div></header>
+<form method="post" class="panel edit-form">
+  {% csrf_token %}
+  {% include 'common/fields.html' %}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-outline-secondary" href="{% if back_arg %}{% url back_route back_arg %}{% else %}{% url back_route %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

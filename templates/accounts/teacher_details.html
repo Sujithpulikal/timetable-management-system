@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>My profile</h1><p>Update the name and email associated with your account.</p></div></header>
+<form method="post" class="panel edit-form">
+  {% csrf_token %}
+  {% if profile %}
+  <dl><dt>Department</dt><dd>{{ profile.department }}</dd><dt>Employee ID</dt><dd>{{ profile.employee_id }}</dd></dl>
+  {% else %}<p class="muted">Ask your administrator to link your teaching profile for timetable access.</p>{% endif %}
+  {% include 'common/fields.html' %}
+  <button class="btn btn-primary" type="submit">Save details</button>
+</form>
+{% endblock %}
